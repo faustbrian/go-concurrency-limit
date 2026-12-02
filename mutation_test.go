@@ -22,7 +22,10 @@ func TestAlgorithmMutationBoundaries(t *testing.T) {
 	if _, err := NewAIMDAlgorithm(AIMDConfig{Increase: 1, DecreaseFactor: 0}); err == nil {
 		t.Fatal("zero AIMD factor accepted")
 	}
-	aimd, _ := NewAIMDAlgorithm(AIMDConfig{Increase: 2, DecreaseFactor: 0.5, LatencyLimit: 100})
+	aimd, err := NewAIMDAlgorithm(AIMDConfig{Increase: 2, DecreaseFactor: 0.5, LatencyLimit: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, test := range []struct {
 		name string
 		in   Window
@@ -43,7 +46,10 @@ func TestAlgorithmMutationBoundaries(t *testing.T) {
 	if _, err := NewVegasAlgorithm(VegasConfig{Alpha: MaxLimit - 1, Beta: MaxLimit, Increase: MaxLimit, Decrease: MaxLimit}); err != nil {
 		t.Fatalf("maximum Vegas tuning rejected: %v", err)
 	}
-	vegas, _ := NewVegasAlgorithm(VegasConfig{Alpha: 2, Beta: 4, Increase: 3, Decrease: 2})
+	vegas, err := NewVegasAlgorithm(VegasConfig{Alpha: 2, Beta: 4, Increase: 3, Decrease: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
 	vegasCases := []struct {
 		name   string
 		window Window
@@ -214,8 +220,8 @@ func TestLimiterMutationBoundaries(t *testing.T) {
 
 	clock := &queueClock{now: time.Unix(0, 100)}
 	limiter := mustInternalLimiter(t, Config{MinLimit: 1, MaxLimit: 2, InitialLimit: 2, Algorithm: NewFixedAlgorithm(), Clock: clock, PermitTTL: 10})
-	first, _ := limiter.Acquire(context.Background())
-	second, _ := limiter.Acquire(context.Background())
+	first := succeeded[*Permit](t)(limiter.Acquire(context.Background()))
+	second := succeeded[*Permit](t)(limiter.Acquire(context.Background()))
 	limiter.mu.Lock()
 	limiter.expiredPermits = 5
 	limiter.mu.Unlock()

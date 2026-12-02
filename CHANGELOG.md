@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- List every `reflect.Kind` explicitly in the nil-dependency check for the
+  Golib lint floor. Configuration validation is unchanged.
+
 ### Documentation
 
 - Clarify adaptive permit/reap/reset ownership, queue cancellation races,

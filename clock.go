@@ -52,7 +52,7 @@ func safeTimer(clock Clock, duration time.Duration) (timer Timer, ok bool) {
 	if nilInterface(timer) {
 		return nil, false
 	}
-	channel := timer.C()
+	channel := timer.C() //nolint:nilaway // nilInterface above rejected a nil timer, including a typed nil.
 	if channel == nil {
 		return nil, false
 	}

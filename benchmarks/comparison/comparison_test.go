@@ -149,12 +149,7 @@ func BenchmarkPermitLifecycle(b *testing.B) {
 	})
 }
 
-type testingTB interface {
-	Helper()
-	Fatal(args ...any)
-}
-
-func mustLocalGradient(tb testingTB) concurrencylimit.Algorithm {
+func mustLocalGradient(tb testing.TB) concurrencylimit.Algorithm {
 	tb.Helper()
 	algorithm, err := concurrencylimit.NewGradient2Algorithm(concurrencylimit.Gradient2Config{
 		LongWindow: 20, Smoothing: 0.2, Tolerance: 1.5, MinGradient: 0.5, QueueSize: 4,
@@ -166,7 +161,7 @@ func mustLocalGradient(tb testingTB) concurrencylimit.Algorithm {
 	return algorithm
 }
 
-func mustPlatinumGradient(tb testingTB) *platinumlimit.Gradient2Limit {
+func mustPlatinumGradient(tb testing.TB) *platinumlimit.Gradient2Limit {
 	tb.Helper()
 	algorithm, err := platinumlimit.NewGradient2Limit(
 		"comparison", initialLimit, maximumLimit, minimumLimit,
