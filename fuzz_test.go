@@ -61,7 +61,7 @@ func FuzzPermitSequencesRecordAtMostOneOutcome(fuzz *testing.F) {
 			if err = permit.Complete(outcome); err != nil {
 				t.Fatal(err)
 			}
-			if err = permit.Complete(outcome); err != ErrPermitCompleted {
+			if err = permit.Complete(outcome); err != ErrPermitCompleted { //nolint:errorlint // the duplicate completion must return exactly the sentinel
 				t.Fatalf("duplicate error = %v", err)
 			}
 		}

@@ -101,7 +101,7 @@ func TestRetryAndHedgeConsumeOneSharedAmplificationBudget(t *testing.T) {
 				return "failed", errors.New("downstream")
 			}, "dependency", nil
 		}))
-		if waitErr := report.Wait(context.Background()); waitErr != nil {
+		if waitErr := report.Wait(context.WithoutCancel(ctx)); waitErr != nil {
 			t.Fatalf("wait: %v", waitErr)
 		}
 		if invocation == 2 {

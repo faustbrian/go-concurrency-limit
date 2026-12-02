@@ -109,7 +109,7 @@ func TestPriorityMetadataCannotReorderFIFOOrStarveOlderWaiter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	active, _ := limiter.Acquire(context.Background())
+	active := succeeded[*concurrencylimit.Permit](t)(limiter.Acquire(context.Background()))
 	type result struct {
 		priority int
 		permit   *concurrencylimit.Permit
@@ -339,3 +339,15 @@ type manualTimer struct{ channel chan time.Time }
 
 func (timer *manualTimer) C() <-chan time.Time { return timer.channel }
 func (timer *manualTimer) Stop() bool          { return true }
+
+// succeeded fails the test when a call returns an error.
+func succeeded[T any](t *testing.T) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
+}

@@ -147,7 +147,7 @@ func TestQueueTimeoutCancellationResetDrainAndGrantRace(t *testing.T) {
 		MinLimit: 1, MaxLimit: 1, InitialLimit: 1, Algorithm: NewFixedAlgorithm(), Clock: clock,
 		Queue: QueueConfig{MaxQueued: 2, MaxWait: time.Second},
 	})
-	first, _ := limiter.Acquire(context.Background())
+	first := succeeded[*Permit](t)(limiter.Acquire(context.Background()))
 	if _, err := limiter.Acquire(context.Background()); !errors.Is(err, ErrQueueTimeout) {
 		t.Fatalf("queue timeout error = %v", err)
 	}
@@ -176,7 +176,10 @@ func TestQueueTimeoutCancellationResetDrainAndGrantRace(t *testing.T) {
 		t.Fatalf("reset permit error = %v", err)
 	}
 
-	active, _ := limiter.Acquire(context.Background())
+	active, err := limiter.Acquire(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
 	drainResult := make(chan error, 1)
 	go func() { _, err := limiter.Acquire(context.Background()); drainResult <- err }()
 	waitInternalQueued(t, limiter, 1)
@@ -282,7 +285,7 @@ func TestClockMetadataSamplingAndAlgorithmFaultBoundaries(t *testing.T) {
 	if _, err := base.Acquire(context.Background(), Metadata{Partition: strings.Repeat("p", MaxPartitionBytes+1)}); !errors.Is(err, ErrInvalidMetadata) {
 		t.Fatalf("long metadata = %v", err)
 	}
-	permit, _ := base.Acquire(context.Background())
+	permit := succeeded[*Permit](t)(base.Acquire(context.Background()))
 	if err := permit.Complete(Outcome(255)); !errors.Is(err, ErrInvalidOutcome) {
 		t.Fatalf("invalid outcome = %v", err)
 	}
@@ -301,7 +304,7 @@ func TestClockMetadataSamplingAndAlgorithmFaultBoundaries(t *testing.T) {
 		MinLimit: 1, MaxLimit: 1, InitialLimit: 1, Algorithm: NewFixedAlgorithm(), Clock: timerFailureClock,
 		Queue: QueueConfig{MaxQueued: 1, MaxWait: time.Second},
 	})
-	timerPermit, _ := timerFailure.Acquire(context.Background())
+	timerPermit := succeeded[*Permit](t)(timerFailure.Acquire(context.Background()))
 	if _, err := timerFailure.Acquire(context.Background()); !errors.Is(err, ErrClock) {
 		t.Fatalf("timer failure = %v", err)
 	}
@@ -556,4 +559,16 @@ func (clock *sequenceClock) Now() time.Time {
 }
 func (*sequenceClock) NewTimer(time.Duration) Timer {
 	return &queueTimer{channel: make(chan time.Time)}
+}
+
+// succeeded fails the test when a call returns an error.
+func succeeded[T any](t *testing.T) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
 }
