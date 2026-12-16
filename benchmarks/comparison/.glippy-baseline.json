@@ -1,4 +1,26 @@
 {
   "schema_version": 2,
-  "entries": []
+  "entries": [
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/report/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "083a500481c73af053775c1ad8ce1fcb0dcf38f56bffc97c8fed1b5eef54c23b",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/report/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "57cc8a19223185f4d7183ce359cfe6bc5cebd3ed069d0e03f9971d9b3eee7cbe",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "cmd/report/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "e57248bdc3da0f39689ff4d9369fdb0fe10e78e2d4670d1f8670b9bd62703c5a",
+      "count": 1
+    }
+  ]
 }
