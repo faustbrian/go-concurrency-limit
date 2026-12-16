@@ -1,4 +1,19 @@
 {
   "schema_version": 2,
-  "entries": []
+  "entries": [
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "execute.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "ab2ee2fe1a8658e98e4c82355a4ad9abfbcc1e154ca9f45e178127dcd1edd0e2",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "types.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "b6774caee2bc358b12d8504be51f0e0d58dfcbc277d5375a0328dc5260343ac0",
+      "count": 1
+    }
+  ]
 }
