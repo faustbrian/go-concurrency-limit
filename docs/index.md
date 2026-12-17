@@ -1,6 +1,6 @@
 # concurrency-limit documentation map
 
-[Repository README](../README.md) · [Current Golib portal](https://github.com/faustbrian/go-library-tools/blob/main/docs/ecosystem/README.md) · [Published ecosystem snapshot](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
+[Repository README](../README.md)
 
 This map links package-owned adoption and operational guidance. Start with
 the repository README for purpose, installation, and ownership boundaries.
@@ -45,7 +45,6 @@ root API; follow its own README and migration guidance before composing it.
 - [Adaptive concurrency comparison harness](../benchmarks/comparison/README.md).
 - [Adaptive concurrency comparison results](../benchmarks/comparison/results/README.md).
 - [Benchmarks and simulation evidence](benchmarks.md).
-- [Source documentation audit](source-documentation-audit.md).
 
 ## Related next steps
 

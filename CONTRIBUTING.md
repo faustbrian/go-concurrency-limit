@@ -29,69 +29,60 @@ the affected stable decision entries, and complete the Specification Decisions
 section of the pull request template. An unresolved interpretation or stale
 source pin is release-blocking; peer behavior cannot silently select policy.
 
-Mutation is optional developer-local or selected scheduled assurance, not a PR
+Mutation testing is optional and local, not a PR
 prerequisite. Investigate viable survivors and add focused regressions for real
 defects; moving a campaign off PRs does not waive a confirmed correctness or
 security defect. Equivalent/invalid mutants retain reviewed narrow dispositions.
 
-Do not fork shared verification workflows, add permanent replacements, machine-specific
-paths, bypass flags, broad mutation exclusions, or aggregate quality metrics
-that hide a failing package.
+Do not add machine-specific paths, bypass flags, broad mutation exclusions, or
+aggregate quality metrics that hide a failing package.
 
 ## Verification
 
 For ordinary source work, `go test ./...` runs deterministic tests, fuzz seeds
-and saved corpus regressions. With the qualified verifier selected by repository
-policy, use:
+and saved corpus regressions.
 
-```bash
-make inventory
-make check
-make ci
-```
+`scripts/check.sh` runs the same checks as CI: `go vet`, `go test -race`, the
+glippy lint configured in `.glippy.toml`, govulncheck and gosec. Tool versions
+are pinned in `tools/go.mod`, so the Go toolchain is the only prerequisite.
+Run one step with `scripts/check.sh test` (or `vet`, `lint`, `vuln`, `gosec`).
+`API_BASE=<commit> scripts/check.sh api` fails on incompatible API changes
+since that commit; CI runs it against the pull request's base.
 
-`check` and `ci` use bounded local checks, including the named race regressions
-in `.golib.yaml`; they do not run full mutation or stress campaigns. Documentation
-changes need relevant structure, links and examples, not unrelated runtime work.
-Public API, concurrency and external-boundary changes retain their affected
-compatibility, race or integration checks.
+Only the root module's tests run with `-race`; the `benchmarks/comparison` and
+`integration/resilience` modules run without it and are excluded from the API
+check, as before. CI also repeats the named fault and cancellation tests 20
+times, runs the cancellation/timeout/reset race matrix and FIFO admission race
+50 times, runs `scripts/check-docs.sh`, and runs a 100-iteration fuzz smoke for
+both root fuzz targets. Documentation changes need relevant structure, links
+and examples, not unrelated runtime work. Public API, concurrency and
+external-boundary changes retain their affected compatibility, race or
+integration checks.
 
-Base-free local checks run fuzz seeds, not active exploration. The separate
-selected-assurance workflow runs on main every Wednesday at 03:41 UTC and
-rotates one declared root fuzz target for 30 seconds, checking finite bounded
-limit histories and single permit outcomes. An explicit manual diagnostic on
-main requires an exact selector from `.golib.yaml`; empty or unknown selections
-fail. The immutable shared runner bounds workers, CPU, memory, output and
-private-cache lifetime; failures stay attributable and fatal. This lane does
-not replace the full race matrix, retry/hedge composition or release contracts.
-
-For active exploration, select one fuzz target and a small budget; long campaigns
-belong in scheduled assurance. Optional local mutation selects one package with
-a capable verifier. The commands below are examples, not all-change requirements.
+For active exploration, select one fuzz target and a small budget:
 
 ```bash
 GOMAXPROCS=2 go test -run '^$' -fuzz '^FuzzPermitSequencesRecordAtMostOneOutcome$' -fuzztime=2s -parallel=1 -timeout=2m .
-golib mutation --module . --package .
 ```
 
-`make check-full` retains explicit full assurance; relevant release qualification
-uses `golib release dry-run --module .`. Select these for their material risk or
-release boundary, not every commit. Report unavailable/failed checks honestly;
-a fast local pass is not public-release or hosted-CI qualification.
+glippy accepts the existing findings recorded in each module's `.glippy-baseline.json`; new
+findings fail. Fix a finding, or suppress it inline with
+`//glippy:ignore <rule> <reason>`. Regenerate the baseline after fixing
+findings with:
+
+```bash
+GOWORK=off go tool -modfile=tools/go.mod glippy lint --config=.glippy.toml --generate-baseline=.glippy-baseline.json ./...
+```
+
+Secret scanning runs gitleaks with `.gitleaks.toml`. Reviewed false positives
+go in `.gitleaksignore` as exact finding fingerprints.
+
+Report unavailable/failed checks honestly; a fast local pass is not
+public-release or hosted-CI qualification.
 
 ## Adding A Module
 
 Follow [repository structure policy](AGENTS.md#repository-structure). New modules
-require an explicit purpose, ownership boundary, dependency review, package
-catalog entry, full quality gates, documentation, changelog, license, security
-policy, compatibility plan, and release dry-run.
-
-## Source Documentation
-
-Install the public `golib` v2.4.0 verifier declared in `.golib.yaml` and
-validate its declared checksum before repository checks. Run
-`make source-docs-check` for the tracked-source documentation contract.
-`make check`, `make check-full` and `make ci` require the same strict check.
-Required CI also checks all tracked source, including inactive build variants.
-Manual-review findings stay visible; structural success does not certify prose
-truth, specification conformance or generator reproducibility.
+require an explicit purpose, ownership boundary, dependency review, full
+quality gates, documentation, changelog, license, security policy and
+compatibility plan.
